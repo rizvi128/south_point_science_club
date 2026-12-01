@@ -108,9 +108,9 @@ table{border-collapse:collapse;width:100%;font-size:.85rem;margin-bottom:12px}td
 <section id="updates"><p class="eyebrow">News</p><h2>Notices &amp; Updates</h2><div class="grid" id="postList"></div></section>
 <section id="join"><p class="eyebrow">Interested?</p><h2>Join Us</h2>
 <p style="color:var(--mute);max-width:520px">Any regular student from class IV to XII can become a member.<br><span class="hash">Collect the form from Building 6.</span></p>
-<form onsubmit="event.preventDefault();this.innerHTML='<p class=hash>Thank you! We will contact you soon.</p>'">
-<input placeholder="Full name" required><input type="email" placeholder="Email" required><input placeholder="Class / Roll"><textarea rows="3" placeholder="Why do you want to join?"></textarea>
-<button class="btn p" style="cursor:pointer">Submit Application</button></form></section>
+<form id="jf">
+<input name="name" placeholder="Full name" required><input name="email" type="email" placeholder="Email" required><input name="class_roll" placeholder="Class / Roll"><textarea name="reason" rows="3" placeholder="Why do you want to join?"></textarea>
+<button class="btn p" style="cursor:pointer">Submit Application</button><p class="hash" id="jmsg" style="margin-top:10px"></p></form></section>
 
 <section id="admin" hidden><p class="eyebrow">Admin only</p><h2>Admin Panel</h2>
 <div class="tabs"><button id="tm_" class="on">Members (<span id="mc">0</span>)</button><button id="tp_">Add Update</button></div>
@@ -137,6 +137,30 @@ document.getElementById('mb').onclick=function(){nav.classList.toggle('open')};
 nav.onclick=function(){nav.classList.remove('open')};
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-n]').forEach(function(b){var n=+b.dataset.n,i=0,s=setInterval(function(){i+=Math.ceil(n/30);if(i>=n){i=n;clearInterval(s)}b.textContent=i+(n>=50?'+':'')},30)});io.unobserve(e.target)}})},{threshold:.2});
 document.querySelectorAll('.reveal').forEach(function(e){io.observe(e)});
+</script>
+<script>
+/* ===== Form → Email (FormSubmit.co) =====
+   1) নিচে MAIL_TO তে নিজের ইমেইল বসাও।
+   2) সাইট লাইভ করে প্রথমবার ফর্ম সাবমিট করো — তোমার ইমেইলে একটা "Activate" মেইল আসবে, লিংকে ক্লিক করো।
+   এরপর থেকে প্রতিটি ফর্ম সাবমিট সরাসরি তোমার ইনবক্সে আসবে। */
+var MAIL_TO='Rizvi07854@gmail.com';
+window.sendMail=function(subject,fields){
+  var body=Object.assign({_subject:subject,_template:'table',_captcha:'false'},fields);
+  return fetch('https://formsubmit.co/ajax/'+encodeURIComponent(MAIL_TO),{
+    method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)
+  }).then(function(r){return r.json()}).then(function(d){if(d.success!=='true'&&d.success!==true)throw new Error(d.message||'Send failed');return d});
+};
+(function(){
+  var f=document.getElementById('jf'),m=document.getElementById('jmsg');if(!f)return;
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var b=f.querySelector('button'),d={};new FormData(f).forEach(function(v,k){d[k]=v});
+    b.disabled=true;m.textContent='Sending...';
+    window.sendMail('New Join Application: '+d.name,d).then(function(){
+      f.innerHTML='<p class="hash">Thank you! We will contact you soon.</p>';
+    }).catch(function(){b.disabled=false;m.textContent='Something went wrong. Please try again.'});
+  });
+})();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -187,7 +211,7 @@ function tab(l){$('tl').classList.toggle('on',l);$('tr').classList.toggle('on',!
 $('lg').onclick=function(){$('md').classList.add('on')};$('cx').onclick=function(){$('md').classList.remove('on')};
 $('tl').onclick=function(){tab(true)};$('tr').onclick=function(){tab(false)};
 $('lf').onsubmit=function(e){e.preventDefault();msg('...');A.login($('le').value,$('lp').value).then(function(){msg('');$('lf').reset()}).catch(function(x){msg(x.message)})};
-$('rf').onsubmit=function(e){e.preventDefault();msg('...');A.reg({name:$('rn').value,cls:$('rc').value,roll:$('rr').value,phone:$('rh').value,email:$('re').value,pw:$('rp').value}).then(function(){msg('Registered successfully!');$('rf').reset()}).catch(function(x){msg(x.message)})};
+$('rf').onsubmit=function(e){e.preventDefault();msg('...');A.reg({name:$('rn').value,cls:$('rc').value,roll:$('rr').value,phone:$('rh').value,email:$('re').value,pw:$('rp').value}).then(function(){try{window.sendMail('New Member Registration: '+$('rn').value,{name:$('rn').value,class_section:$('rc').value,roll:$('rr').value,phone:$('rh').value,email:$('re').value})}catch(_){}msg('Registered successfully!');$('rf').reset()}).catch(function(x){msg(x.message)})};
 $('lo').onclick=function(){A.out()};
 $('tm_').onclick=function(){$('tm').hidden=false;$('pf').hidden=true;$('tm_').classList.add('on');$('tp_').classList.remove('on')};
 $('tp_').onclick=function(){$('tm').hidden=true;$('pf').hidden=false;$('tp_').classList.add('on');$('tm_').classList.remove('on')};
